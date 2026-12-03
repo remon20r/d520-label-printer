@@ -821,7 +821,7 @@ $('connectBtn').onclick=async()=>{
     log('Connect failed: '+e.name+' '+e.message);
     if(e.name==='NotFoundError'&&/cancel/i.test(e.message)){ chip('','Not connected'); return; }
     chip('','Connect failed');
-    showErr((framed?'Bluetooth is blocked inside this frame. Open https://ray2012m.github.io/d520-label-printer/ in Bluefy. ':'')+'Could not connect: '+(e.message||e.name));
+    showErr((framed?'Bluetooth is blocked inside this frame. Open https://remon20r.github.io/d520-label-printer/ in Bluefy. ':'')+'Could not connect: '+(e.message||e.name));
   }
 };
 let manualDisc=false;
