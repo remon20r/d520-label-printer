@@ -29,7 +29,8 @@ jobs:
           path: dist/RM-Printer-Windows-Setup.exe
 
   mac:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
+    timeout-minutes: 60
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: "false"
     steps:
@@ -73,6 +74,7 @@ jobs:
 
   release:
     needs: [windows, mac, android]
+    if: always() && needs.windows.result == 'success' && needs.android.result == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -86,5 +88,5 @@ jobs:
           gh release create "$TAG" out/* \
             --repo "${{ github.repository }}" \
             --title "RM Printer $TAG" \
-            --notes "Windows: RM-Printer-Windows-Setup.exe | Mac: RM-Printer-Mac.dmg | Android: RM-Printer-Android.apk" \
+            --notes "Windows: RM-Printer-Windows-Setup.exe | Mac: RM-Printer-Mac.dmg (if built) | Android: RM-Printer-Android.apk" \
             --latest
