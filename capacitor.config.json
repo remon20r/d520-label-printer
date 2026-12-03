@@ -1,0 +1,8 @@
+{
+  "appId": "us.rmstudios.printer",
+  "appName": "RM Printer",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#0b0b0d"
+  }
+}

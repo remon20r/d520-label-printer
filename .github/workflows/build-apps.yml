@@ -1,0 +1,90 @@
+name: Build apps
+
+# Builds the Windows installer, the Mac DMG and the Android APK from index.html,
+# then puts all three on a GitHub Release. Runs on every push to main and on demand.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-apps
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run dist:win
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: dist/RM-Printer-Windows-Setup.exe
+
+  mac:
+    runs-on: macos-latest
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run dist:mac
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac
+          path: dist/RM-Printer-Mac.dmg
+
+  android:
+    runs-on: ubuntu-latest
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - run: npm run web:android
+      - run: npx cap add android
+      - name: App icons
+        continue-on-error: true
+        run: npx @capacitor/assets generate --android --iconBackgroundColor '#0b0b0d' --iconBackgroundColorDark '#0b0b0d' --splashBackgroundColor '#0b0b0d' --splashBackgroundColorDark '#0b0b0d'
+      - run: npx cap sync android
+      - name: Build APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../RM-Printer-Android.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: RM-Printer-Android.apk
+
+  release:
+    needs: [windows, mac, android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: out, merge-multiple: true }
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la out
+          TAG="v1.0.${{ github.run_number }}"
+          gh release create "$TAG" out/* \
+            --repo "${{ github.repository }}" \
+            --title "RM Printer $TAG" \
+            --notes "Windows: RM-Printer-Windows-Setup.exe | Mac: RM-Printer-Mac.dmg | Android: RM-Printer-Android.apk" \
+            --latest

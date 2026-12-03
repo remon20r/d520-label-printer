@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Choose your printer</title>
+<style>
+  body{margin:0;font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:#0b0b0d;color:#f4ecd0}
+  h1{font-size:17px;margin:18px 18px 4px;color:#e9c349}
+  p{margin:0 18px 12px;font-size:13px;color:#a99f86}
+  ul{list-style:none;margin:0;padding:0 12px;max-height:300px;overflow:auto}
+  li button{width:100%;text-align:left;margin:4px 0;padding:12px 14px;border-radius:10px;border:1px solid #3a3322;background:#17150f;color:#f4ecd0;font-size:15px;cursor:pointer}
+  li button:hover{border-color:#e9c349}
+  .id{display:block;font-size:11px;color:#7d755f;margin-top:2px}
+  .empty{padding:20px 6px;color:#7d755f;font-size:14px}
+  .bar{position:fixed;bottom:0;left:0;right:0;padding:12px 18px;text-align:right}
+  .bar button{padding:9px 18px;border-radius:9px;border:1px solid #3a3322;background:transparent;color:#f4ecd0;cursor:pointer}
+</style>
+</head>
+<body>
+<h1>Choose your printer</h1>
+<p>Turn the D520 on. Nearby Bluetooth devices show up here.</p>
+<ul id="list"><li class="empty">Searching…</li></ul>
+<div class="bar"><button id="cancel">Cancel</button></div>
+<script>
+  const list = document.getElementById('list');
+  document.getElementById('cancel').onclick = () => window.picker.cancel();
+  window.picker.onDevices((devs) => {
+    if (!devs.length) { list.innerHTML = '<li class="empty">Searching…</li>'; return; }
+    list.innerHTML = '';
+    for (const d of devs) {
+      const li = document.createElement('li');
+      const b = document.createElement('button');
+      b.textContent = d.deviceName || 'Unnamed device';
+      const s = document.createElement('span'); s.className = 'id'; s.textContent = d.deviceId; b.appendChild(s);
+      b.onclick = () => window.picker.choose(d.deviceId);
+      li.appendChild(b); list.appendChild(li);
+    }
+  });
+</script>
+</body>
+</html>

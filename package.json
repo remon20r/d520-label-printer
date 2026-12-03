@@ -1,0 +1,55 @@
+{
+  "name": "rm-photography-printer",
+  "productName": "RM Photography Printer",
+  "version": "1.0.0",
+  "description": "Free label printing for the D520 thermal printer",
+  "author": "RM Photography",
+  "main": "desktop/main.js",
+  "private": true,
+  "scripts": {
+    "web": "node scripts/build-web.js",
+    "web:android": "node scripts/build-web.js android",
+    "desktop": "npm run web && electron .",
+    "dist:win": "npm run web && electron-builder --win --publish never",
+    "dist:mac": "npm run web && electron-builder --mac --publish never"
+  },
+  "dependencies": {
+    "@capacitor-community/bluetooth-le": "8.4.0",
+    "@capacitor/android": "8.3.7",
+    "@capacitor/core": "8.3.7"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "4.0.0",
+    "@capacitor/cli": "8.3.7",
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0",
+    "esbuild": "0.28.2"
+  },
+  "build": {
+    "appId": "us.rmstudios.printer",
+    "productName": "RM Photography Printer",
+    "directories": { "output": "dist" },
+    "files": ["desktop/**", "www/index.html", "assets/icon.png", "package.json"],
+    "icon": "assets/icon.png",
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "artifactName": "RM-Printer-Windows-Setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "RM Printer"
+    },
+    "mac": {
+      "target": [{ "target": "dmg", "arch": ["universal"] }],
+      "category": "public.app-category.productivity",
+      "identity": null,
+      "artifactName": "RM-Printer-Mac.${ext}",
+      "extendInfo": {
+        "NSBluetoothAlwaysUsageDescription": "RM Printer uses Bluetooth to send labels to your D520 printer.",
+        "NSBluetoothPeripheralUsageDescription": "RM Printer uses Bluetooth to send labels to your D520 printer."
+      }
+    }
+  }
+}
